@@ -92,116 +92,28 @@ document.addEventListener('DOMContentLoaded', () => {
       e.target.value = mascaraTel(e.target.value);
     });
   
-    // ---------- Storage ----------
-    const KEY_CLIENTES = 'solaris-clientes';
-    const KEY_SESSAO   = 'solaris-sessao';
-  
-    const lerClientes = () => {
-      try { return JSON.parse(localStorage.getItem(KEY_CLIENTES)) || []; }
-      catch { return []; }
-    };
-    const salvarClientes = (lista) =>
-      localStorage.setItem(KEY_CLIENTES, JSON.stringify(lista));
-  
-    // ---------- Cadastro ----------
-    if (formCadastro) {
-      formCadastro.addEventListener('submit', (e) => {
-        e.preventDefault();
-  
-        const dados = {
-          id: Date.now(),
-          nome:     document.getElementById('nome-cliente').value.trim(),
-          cpf:      document.getElementById('cpf-cliente').value.trim(),
-          rg:       document.getElementById('rg-cliente').value.trim(),
-          telefone: document.getElementById('numero-cliente').value.trim(),
-          email:    document.getElementById('email-cliente').value.trim().toLowerCase(),
-          senha:    document.getElementById('senha-cliente').value,
-          endereco: document.getElementById('endereco-cliente').value.trim(),
-          imovel:   document.getElementById('tipo-imovel-cliente').value.trim(),
-          renda:    document.getElementById('renda-cliente').value,
-          criadoEm: new Date().toISOString()
-        };
-  
-        if (dados.cpf.replace(/\D/g, '').length !== 11) {
-          mostrarMensagem('CPF inválido. Informe os 11 dígitos.', true);
-          return;
-        }
-        if (dados.senha.length < 6) {
-          mostrarMensagem('A senha deve ter ao menos 6 caracteres.', true);
-          return;
-        }
-  
-        const lista = lerClientes();
-        if (lista.some((c) => c.email === dados.email)) {
-          mostrarMensagem('Este e-mail já está cadastrado.', true);
-          return;
-        }
-        if (lista.some((c) => c.cpf === dados.cpf)) {
-          mostrarMensagem('Este CPF já está cadastrado.', true);
-          return;
-        }
-  
-        lista.push(dados);
-        salvarClientes(lista);
-  
-        mostrarMensagem(`Cliente "${dados.nome}" cadastrado com sucesso!`);
-        formCadastro.reset();
-        setTimeout(mostrarLogin, 800);
-      });
+    const api = 'http://127.0.0.1:8000/clientes';
+    async function enviar(path, dados) {
+      const r = await fetch(api + path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(dados)});
+      const j = await r.json();
+      if (!r.ok) throw new Error(Array.isArray(j.detail) ? j.detail.map(x=>x.msg).join('; ') : j.detail || 'Erro na API');
+      return j;
     }
-  
-    // ---------- Limpar ----------
-    if (botaoLimpar && formCadastro) {
-      botaoLimpar.addEventListener('click', () => {
-        formCadastro.reset();
-        const primeiro = document.getElementById('nome-cliente');
-        if (primeiro) primeiro.focus();
-      });
-    }
-  
-    // ---------- Login ----------
-    if (formLogin) {
-      formLogin.addEventListener('submit', (e) => {
-        e.preventDefault();
-  
-        const email = document.getElementById('login-email').value.trim().toLowerCase();
-        const senha = document.getElementById('login-senha').value;
-  
-        if (senha.length < 6) {
-          mostrarMensagem('A senha deve ter ao menos 6 caracteres.', true);
-          return;
-        }
-  
-        const lista = lerClientes();
-        const cliente = lista.find((c) => c.email === email);
-  
-        if (!cliente) {
-          mostrarMensagem('E-mail não encontrado. Faça seu cadastro.', true);
-          return;
-        }
-        if (cliente.senha !== senha) {
-          mostrarMensagem('Senha incorreta.', true);
-          return;
-        }
-  
-        localStorage.setItem(KEY_SESSAO, JSON.stringify({
-          id: cliente.id,
-          nome: cliente.nome,
-          email: cliente.email,
-          logadoEm: new Date().toISOString()
-        }));
-  
-        mostrarMensagem(`Bem-vindo(a), ${cliente.nome}! Login realizado.`);
-        formLogin.reset();
-  
-        setTimeout(() => {
-          window.location.href = './Frontend/pages/ia.html';
-        }, 1400);
-      });
-    }
-  
-    // ---------- Fechar mensagem ----------
-    if (msgBox) {
-      msgBox.addEventListener('click', () => { msgBox.hidden = true; });
-    }
+    formCadastro?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const v = id => document.getElementById(id).value.trim();
+      const btn = e.submitter; if(btn) btn.disabled=true;
+      try {
+        await enviar('', {nome_cliente:v('nome-cliente'),cpf_cliente:v('cpf-cliente'),rg_cliente:v('rg-cliente'),numero_cliente:v('numero-cliente'),email_cliente:v('email-cliente'),senha:document.getElementById('senha-cliente').value,endereco_cliente:v('endereco-cliente'),tipo_imovel_cliente:v('tipo-imovel-cliente'),renda_mensal_cliente:v('renda-cliente')});
+        formCadastro.reset(); mostrarLogin(); mostrarMensagem('Cadastro realizado! Faça login.');
+      } catch(err) { mostrarMensagem(err.message,true); } finally {if(btn) btn.disabled=false;}
+    });
+    botaoLimpar?.addEventListener('click',()=>formCadastro.reset());
+    formLogin?.addEventListener('submit', async e=>{
+      e.preventDefault(); const btn=e.submitter; if(btn) btn.disabled=true;
+      try {
+        const j=await enviar('/login',{email_cliente:document.getElementById('login-email').value.trim(),senha:document.getElementById('login-senha').value});
+        window.SolarisSessao.entrar(j.cliente || j); formLogin.reset(); areaAcesso.hidden=true; botaoLogin.setAttribute('aria-expanded','false'); mostrarMensagem('Bem-vindo(a), '+(j.cliente || j).nome_cliente+'!');
+      } catch(err) {mostrarMensagem(err.message,true);} finally {if(btn) btn.disabled=false;}
+    });
   });

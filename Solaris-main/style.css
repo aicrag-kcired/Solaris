@@ -1313,3 +1313,171 @@ tbody tr:hover { box-shadow: inset 4px 0 0 var(--laranja); }
 .btn-olho[aria-pressed="true"] {
   color: var(--laranja-escuro);
 }
+
+/* Solaris — e-commerce (escopo exclusivo da loja) */
+.shop{padding:30px 0 50px}
+.shop-banner{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:clamp(24px,5vw,60px);border-radius:22px;background:linear-gradient(115deg,#38271e,#79512b);color:#fff5e5;overflow:hidden}
+.shop-banner small{color:#ffcc72;font-weight:700;letter-spacing:1px}
+.shop-banner h1{font-size:clamp(32px,5vw,56px);margin:12px 0}
+.shop-banner p{margin-bottom:22px}
+.shop-banner .botao{color:#38271e;text-decoration:none}
+.shop-banner #banner-art{width:40%;min-width:120px}
+.shop svg{display:block;width:100%;max-height:240px}
+.shop-toolbar{display:flex;gap:12px;margin:28px 0 16px;flex-wrap:wrap}
+.shop-toolbar input{flex:1;min-width:180px!important}
+.shop-cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.shop-chip{border:1px solid var(--borda);background:var(--branco);color:var(--marrom);border-radius:99px;padding:9px 17px;cursor:pointer}
+.shop-chip[aria-pressed=true]{background:var(--laranja);color:#38271e;border-color:var(--laranja)}
+.shop-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.shop-heading h2{font-size:25px}
+.shop-heading p,.shop-note,.shop-info small,.shop-info p{color:var(--marrom-claro)}
+.shop select{font:inherit;padding:8px;border:1px solid var(--borda);border-radius:8px;background:var(--branco);color:var(--marrom)}
+.shop-note{font-size:13px;margin-bottom:18px}
+.shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.shop-card{display:flex;flex-direction:column;border:1px solid var(--borda);border-radius:16px;background:var(--branco);overflow:hidden;box-shadow:var(--sombra)}
+.shop-art{background:linear-gradient(145deg,var(--creme-claro),var(--creme));padding:20px}
+.shop-info{display:flex;flex-direction:column;gap:9px;padding:20px;flex:1}
+.shop-info strong{font-size:26px;margin-top:auto;padding-top:10px}
+.shop-info .botao{white-space:normal;color:#38271e}
+.shop-info .link-botao{align-self:center}
+.shop-dialog{width:min(600px,92vw);max-height:85vh;overflow:auto;border:1px solid var(--borda);border-radius:18px;background:var(--branco);color:var(--marrom);padding:24px;box-shadow:var(--sombra-forte)}
+.shop-dialog::backdrop{background:#0008}
+.shop-dialog p{margin:10px 0}
+.shop-line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--borda);padding:14px 0}
+.shop-line button{border:1px solid var(--borda);background:var(--creme-claro);color:var(--marrom);border-radius:6px;padding:6px;cursor:pointer}
+.shop-status{margin-top:16px;color:var(--marrom-claro)}
+@media(max-width:850px){.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){.shop-grid{grid-template-columns:1fr}
+.shop-banner #banner-art{display:none}
+.shop-toolbar .botao{flex:1}
+}
+
+
+.shop-chip:hover { border-color: var(--laranja); }
+.shop-card { transition: transform .2s, box-shadow .2s; }
+.shop-card:hover { transform: translateY(-4px); box-shadow: var(--sombra-forte); }
+
+/* Solaris — acabamento da vitrine v2 */
+.shop{padding:20px 0 48px}
+.shop-toolbar{margin:0 0 14px;align-items:center;animation:sobe-curto .5s ease backwards}
+.shop-toolbar input{width:auto;min-height:46px}
+.shop-toolbar .botao{animation:pop .5s .12s cubic-bezier(.3,1.3,.5,1) backwards}
+.shop-cats{margin-bottom:20px;gap:8px;animation:sobe-curto .5s .1s ease backwards}
+.shop-chip{transition:background .2s,transform .2s,border-color .2s;font-size:14px}
+.shop-chip:hover{transform:translateY(-2px)}
+.shop-banner{padding:22px 36px;min-height:155px;border-radius:16px;animation:sobe .6s .12s ease backwards}
+.shop-banner h1{font-size:clamp(25px,3vw,36px);margin:5px 0;letter-spacing:-.7px}
+.shop-banner p{margin:0;font-size:15px}
+.shop-banner #banner-art{width:28%;max-width:220px}
+.shop-banner svg{max-height:125px;animation:flutuar 5s ease-in-out infinite}
+.shop-catalog-heading{margin:26px 0 15px}
+.shop-catalog-heading h2{font-size:23px}
+.shop-catalog-heading p{font-size:13px}
+.shop-filters{position:relative;z-index:2}
+.shop-filters summary{cursor:pointer;padding:9px 13px;border:1px solid var(--borda);border-radius:8px;background:var(--branco);font-size:14px}
+.shop-filters>div{position:absolute;right:0;top:calc(100% + 6px);width:220px;padding:14px;display:grid;gap:12px;background:var(--branco);border:1px solid var(--borda);border-radius:10px;box-shadow:var(--sombra-forte)}
+.shop-filters select{display:block;width:100%;margin-top:5px}
+.shop-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.shop-card{border-radius:12px;animation:sobe-curto .55s ease backwards;transition:transform .25s,box-shadow .25s,border-color .25s}
+.shop-card:nth-child(2){animation-delay:.07s}.shop-card:nth-child(3){animation-delay:.14s}.shop-card:nth-child(4){animation-delay:.21s}.shop-card:nth-child(5){animation-delay:.28s}.shop-card:nth-child(6){animation-delay:.35s}
+.shop-card:hover{transform:translateY(-5px);border-color:var(--laranja);box-shadow:var(--sombra-forte)}
+.shop-art{padding:18px;background:var(--creme-claro);overflow:hidden}
+.shop-art svg{height:170px;transition:transform .35s ease}
+.shop-card:hover .shop-art svg{transform:scale(1.07)}
+.shop-info{padding:16px;gap:8px}
+.shop-info h3{font-size:16px;font-weight:600;min-height:2.6em}
+.shop-info strong{font-size:24px;padding-top:0}
+.shop-info .botao{min-height:40px;font-size:14px;animation:pop .5s .2s backwards}
+.shop-info .link-botao{font-size:13px;text-decoration:none}
+.shop-info .link-botao:hover{text-decoration:underline}
+.shop-dialog[open]{animation:pop .25s ease backwards}
+.shop-status{font-size:14px;min-height:1.5em}
+.shop-note{margin:8px 0 0;font-size:12px;text-align:center}
+@media(max-width:850px){.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.shop-grid{gap:10px}.shop-info{padding:10px}.shop-info h3{font-size:14px}.shop-info strong{font-size:18px}.shop-art{padding:8px}.shop-art svg{height:110px}.shop-banner{padding:20px}.shop-toolbar input{flex-basis:100%}.shop-info .botao{padding:8px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.shop *, .shop *::before,.shop *::after{animation:none!important;transition:none!important}}
+
+/* =========================================
+   SOLARIS - PERFIL E CONFIGURAÇÕES
+   ========================================= */
+
+.menu-acessibilidade {
+    width: min(290px, 86vw);
+    padding: 20px;
+    transform-origin: top right;
+    animation: perfil-entra .24s ease both;
+}
+
+/* Perfil do usuário */
+
+.solaris-perfil {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+    padding: 4px 0 18px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--borda);
+    overflow-wrap: anywhere;
+}
+
+/* Avatar */
+
+.solaris-avatar {
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffd36b, #ffa200);
+    color: #3d2a22;
+    font-size: 26px;
+    font-weight: 700;
+    box-shadow: var(--sombra);
+}
+
+/* Botão de sair */
+
+.solaris-sair {
+    width: 100%;
+    margin-top: 18px;
+    padding: 12px;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    background: var(--creme-claro);
+    color: #b83232;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+
+.solaris-sair:hover {
+    background: #ffe5e5;
+    transform: translateY(-2px);
+}
+
+/* Modo escuro */
+
+:root[data-theme="dark"] .solaris-sair {
+    color: #ffaaaa;
+}
+
+:root[data-theme="dark"] .solaris-sair:hover {
+    background: #502a2a;
+}
+
+/* Animação de abertura */
+
+@keyframes perfil-entra {
+    from {
+        opacity: 0;
+        transform: translateY(-8px) scale(.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}

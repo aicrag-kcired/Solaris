@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e131a">
+  <meta name="description" content="Explore como o rastreador solar Solaris acompanha o Sol no CEEP Maringá, em um simulador 3D.">
+  <title>Solaris Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"./assets/three/three.module.min.js"}}</script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell bar-inner">
+      <a class="wordmark" href="./"><span class="brand-icon" aria-hidden="true">☀</span> SOLARIS</a>
+      <div class="site-label">CEEP Maringá <span>·</span> Paraná, Brasil</div>
+      <button class="quiet about-link" id="about-open" type="button">Como funciona <span aria-hidden="true">ⓘ</span></button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <p class="eyebrow">PROJETO ESTUDANTIL</p>
+        <h1 id="title">Rastreador solar<span>.</span></h1>
+        <p class="subtitle">Mude a hora, explore a cena e veja como a placa do Solaris acompanha o Sol.</p>
+      </div>
+      <div class="coordinates" aria-label="Coordenadas do CEEP Maringá">
+        <span class="coord-icon" aria-hidden="true">◎</span>
+        <div><strong>23,4037° S &nbsp; 51,9823° O</strong><span>Maringá, PR · UTC−3</span></div>
+      </div>
+    </section>
+
+    <div class="dashboard">
+      <div class="main-column">
+        <section class="viewport" aria-label="Ambiente 3D do Solaris" data-sky="day">
+          <div id="scene" tabindex="0" role="region" aria-label="Cena 3D. Use as setas para mover a câmera, mais e menos para aproximar e afastar, ou use arraste e rolagem."></div>
+          <div class="stage-top">
+            <span class="stage-label"><i aria-hidden="true"></i> Ambiente 3D</span>
+            <span class="sky-label" id="sky-label"><span aria-hidden="true">☀</span> Acima do horizonte</span>
+          </div>
+          <div class="stage-message" id="scene-message" role="status">Carregando modelo 3D…</div>
+          <div class="stage-bottom">
+            <div class="camera-controls">
+              <button type="button" id="camera-home" title="Restaurar visão inicial" aria-label="Restaurar visão inicial">⌂</button>
+              <button type="button" id="camera-in" title="Aproximar" aria-label="Aproximar">+</button>
+              <button type="button" id="camera-out" title="Afastar" aria-label="Afastar">−</button>
+              <button type="button" id="camera-sun" title="Enquadrar o Sol e a placa" aria-label="Enquadrar o Sol e a placa">☀</button>
+            </div>
+            <span class="stage-help">Arraste para girar <span>·</span> Role para aproximar</span>
+            <div class="compass" title="Norte na direção da cena" aria-label="Bússola"><span>N</span><i id="north-arrow" aria-hidden="true"></i></div>
+          </div>
+        </section>
+
+        <section class="panel timeline" aria-labelledby="time-title">
+          <div class="section-head time-head">
+            <div><h2 id="time-title">Relógio solar</h2><p>Horário de Maringá</p></div>
+            <div class="segments" aria-label="Modo do relógio">
+              <button type="button" id="manual" aria-pressed="false">Manual</button>
+              <button type="button" id="live" aria-pressed="true"><i aria-hidden="true"></i> Tempo real</button>
+            </div>
+          </div>
+          <div class="time-inputs">
+            <div class="fields">
+              <label class="time-field"><span class="sr-only">Hora em Maringá</span><input type="time" id="time" required disabled></label>
+              <label class="date-field"><span class="sr-only">Data em Maringá</span><input type="date" id="date" required min="1901-01-01" max="2099-12-31" disabled></label>
+            </div>
+            <button type="button" id="play" class="play" aria-pressed="false"><span aria-hidden="true">▶</span> Reproduzir dia</button>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart" aria-hidden="true"></canvas>
+            <label class="sr-only" for="slider">Hora do dia</label>
+            <input type="range" id="slider" min="0" max="1439" step="1" value="0" disabled>
+          </div>
+          <div class="hours" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:59</span></div>
+          <div class="events" aria-label="Eventos solares">
+            <button type="button" id="sunrise"><span>Nascer</span><strong>—</strong></button>
+            <button type="button" id="noon"><span>Meio-dia solar</span><strong>—</strong></button>
+            <button type="button" id="sunset"><span>Pôr</span><strong>—</strong></button>
+          </div>
+        </section>
+      </div>
+
+      <aside class="side-column" aria-label="Leituras do simulador">
+        <section class="panel sun-panel" aria-labelledby="sun-title">
+          <div class="section-head"><div><h2 id="sun-title">Posição do Sol</h2><p>Em relação ao CEEP</p></div><span class="section-icon solar-icon" aria-hidden="true">☀</span></div>
+          <div class="sun-metrics">
+            <div><span>Azimute</span><strong id="azimuth">—</strong><small id="azimuth-side">A partir do norte</small></div>
+            <div><span>Elevação</span><strong id="elevation">—</strong><small>Sobre o horizonte</small></div>
+          </div>
+        </section>
+
+        <section class="panel servo-panel" aria-labelledby="servo-title">
+          <div class="section-head"><div><h2 id="servo-title">Servomotores</h2><p>Comandos da simulação</p></div><span class="section-icon mechanism-icon" aria-hidden="true">⚙</span></div>
+          <div class="segments tracking-mode" aria-label="Modo dos servomotores">
+            <button type="button" id="full" aria-pressed="true">Base 360°</button>
+            <button type="button" id="firmware" aria-pressed="false">Arduino</button>
+          </div>
+          <div class="servo-reading">
+            <div><label for="base-meter">Base <small>MG995</small></label><output id="base-angle">—</output></div>
+            <meter id="base-meter" min="0" max="360" value="90">90°</meter><div class="meter-scale"><span>0°</span><span id="base-max">360°</span></div>
+          </div>
+          <div class="servo-reading">
+            <div><label for="vertical-meter">Comando vertical <small>SG90</small></label><output id="vertical-angle">—</output></div>
+            <meter id="vertical-meter" min="0" max="90" value="45">45°</meter><div class="meter-scale"><span>0°</span><span id="panel-angle" hidden></span><span>90°</span></div>
+          </div>
+          <p class="tracker-status" id="tracker-status">Carregando rastreamento…</p>
+        </section>
+
+        <section class="panel ldr-panel" aria-labelledby="ldr-title">
+          <div class="section-head"><div><h2 id="ldr-title">Sensores de luz</h2><p>Leituras LDR virtuais</p></div><span class="section-icon ldr-icon" aria-hidden="true">▦</span></div>
+          <div class="ldr-grid">
+            <div title="Superior esquerdo"><span>A0</span><output id="ldr-0">—</output></div>
+            <div title="Superior direito"><span>A1</span><output id="ldr-1">—</output></div>
+            <div title="Inferior esquerdo"><span>A2</span><output id="ldr-2">—</output></div>
+            <div title="Inferior direito"><span>A3</span><output id="ldr-3">—</output></div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <footer>
+      <div class="project-credits">
+        <strong>Equipe Solaris · CEEP Maringá</strong>
+        <ul>
+          <li>Lucas Eduardo Trentini Rocha <span>· 1º Mecatrônica A</span></li>
+          <li>Derick Garcia Pinheiro de Farias <span>· 1º DS A</span></li>
+          <li>Juan Carli da Silva de Oliveira <span>· 1º DS A</span></li>
+        </ul>
+      </div>
+      <a href="https://www.gml.noaa.gov/grad/solcalc/calcdetails.html" target="_blank" rel="noopener noreferrer">Cálculo solar · NOAA</a>
+    </footer>
+  </main>
+
+  <dialog id="about" aria-labelledby="about-title">
+    <form method="dialog"><button type="submit" class="quiet close" aria-label="Fechar">×</button></form>
+    <p class="eyebrow">SOBRE O SOLARIS</p>
+    <h2 id="about-title">Como funciona?</h2>
+    <p>O Solaris é um rastreador solar desenvolvido por estudantes do CEEP Maringá. O ambiente em blocos ilustra o funcionamento do protótipo.</p>
+    <dl>
+      <dt>Posição do Sol</dt><dd>O simulador usa a data, o horário UTC−3 e as coordenadas do colégio. Azimute é a direção a partir do norte, no sentido horário. Elevação é a altura angular do Sol em relação ao horizonte.</dd>
+      <dt>Arduino</dt><dd>Quatro LDRs virtuais alimentam a lógica do sketch. A cada 100 ms em tempo real, uma diferença acima de 35 provoca um passo de 1°. A base vai de 0° a 180° e a inclinação de 0° a 90°. A base em 90° aponta para o norte na montagem virtual.</dd>
+      <dt>Base 360°</dt><dd>A versão experimental permite completar a volta com posicionamento angular virtual. Ao mudar a hora manualmente, a simulação acelera os passos para mostrar o resultado. À noite, sem diferença de luz, os servos mantêm a última posição.</dd>
+      <dt>Modelo 3D</dt><dd>A cena usa a montagem revisada no Blender. A placa gira em torno do pino do suporte e para em 19° de elevação para manter a folga com a base. A elevação de 90° corresponde à placa horizontal. O painel de servomotores mostra o comando do SG90 e a posição da placa quando o limite atua.</dd>
+    </dl>
+  </dialog>
+</body>
+</html>

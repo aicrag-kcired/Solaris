@@ -12,6 +12,7 @@
   <!-- Scripts localizados em Frontend/js -->
   <script src="../js/menu.js" defer></script>
   <script src="../js/acessibilidade.js" defer></script>
+<script src="../js/sessao.js" defer></script>
 </head>
 
 <body>
@@ -83,6 +84,7 @@
       <a href="ia.html">IA Solaris</a>
       <a href="clientes.html">Administrador</a>
       <a href="loja.html">Loja</a>
+      <a href="./solaris-tracker.html">Solaris Tracker</a>
     </nav>
   </header>
 
@@ -322,7 +324,7 @@
 
         if (!resposta.ok) {
           const erroDados = await resposta.json();
-          throw new Error(erroDados.detail || "Erro ao cadastrar cliente.");
+          throw new Error((Array.isArray(erroDados.detail) ? erroDados.detail.map(x => x.msg).join("; ") : erroDados.detail) || "Erro ao cadastrar cliente.");
         }
 
         mostrarMensagem("Cliente cadastrado com sucesso! Faça o login.", "sucesso");
@@ -362,15 +364,15 @@
 
         if (!resposta.ok) {
           const erroDados = await resposta.json();
-          throw new Error(erroDados.detail || "E-mail ou senha incorretos.");
+          throw new Error((Array.isArray(erroDados.detail) ? erroDados.detail.map(x => x.msg).join("; ") : erroDados.detail) || "E-mail ou senha incorretos.");
         }
 
         const dados = await resposta.json();
         
         // Salva o cliente no navegador (opcional, para usar na área logada)
-        localStorage.setItem("solaris_cliente", JSON.stringify(dados.cliente));
+        window.SolarisSessao.entrar(dados.cliente || dados);
 
-        mostrarMensagem(`Bem-vindo(a), ${dados.cliente.nome_cliente}!`, "sucesso");
+        mostrarMensagem(`Bem-vindo(a), ${(dados.cliente || dados).nome_cliente}!`, "sucesso");
         
         // Redireciona para a página inicial após 2 segundos
         setTimeout(() => {

@@ -3,3 +3,5 @@ uvicorn
 supabase>=2,<3
 pydantic>=2,<3
 python-dotenv
+passlib==1.7.4
+bcrypt>=4.0,<4.1
