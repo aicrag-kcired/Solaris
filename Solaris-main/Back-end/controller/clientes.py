@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Response, status
 from passlib.context import CryptContext
 from database import supabase
-from models.clientes import ClienteEntrada, ClienteSaida, ClienteLogin
+from models.clientes import ClienteEntrada, ClienteSaida, ClienteLogin, ClienteAtualizacao
 
 router = APIRouter(prefix="/clientes", tags=["Clientes"])
 
@@ -56,7 +56,11 @@ def login_cliente(dados: ClienteLogin):
     cliente = resposta.data[0]
 
     # Verifica se a senha digitada bate com a criptografada no banco
-    if not pwd_context.verify(dados.senha, cliente["senha"]):
+    try:
+        valido = bool(cliente.get("senha")) and pwd_context.verify(dados.senha, cliente["senha"])
+    except (ValueError, TypeError):
+        valido = False
+    if not valido:
         raise HTTPException(
             status_code=401,
             detail="E-mail ou senha inválidos."
@@ -65,7 +69,7 @@ def login_cliente(dados: ClienteLogin):
     # Remove a senha da resposta por segurança
     cliente.pop("senha", None)
     
-    return cliente
+    return {"cliente": {"id_cliente": cliente["id_cliente"], "nome_cliente": cliente["nome_cliente"]}}
 
 
 # GET: listar clientes
@@ -102,11 +106,14 @@ def consultar_cliente(id_cliente: int):
 
 # PUT: atualizar um cliente
 @router.put("/{id_cliente}", response_model=ClienteSaida)
-def atualizar_cliente(id_cliente: int, dados: ClienteEntrada):
+def atualizar_cliente(id_cliente: int, dados: ClienteAtualizacao):
     conteudo = dados.model_dump(mode="json")
 
-    # Criptografa a nova senha ao atualizar
-    conteudo["senha"] = pwd_context.hash(conteudo["senha"])
+    # Mantém a senha existente quando não informada
+    if conteudo.get("senha"):
+        conteudo["senha"] = pwd_context.hash(conteudo["senha"])
+    else:
+        conteudo.pop("senha", None)
 
     resposta = (
         supabase.table("clientes")

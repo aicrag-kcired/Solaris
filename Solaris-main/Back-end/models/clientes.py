@@ -21,6 +21,9 @@ class ClienteEntrada(BaseModel):
             raise ValueError("O nome do cliente não pode ficar vazio.")
         return valor
 
+class ClienteAtualizacao(ClienteEntrada):
+    senha: Optional[str] = Field(default=None, min_length=6)
+
 class ClienteSaida(BaseModel):
     id_cliente: int
     nome_cliente: str
@@ -31,7 +34,7 @@ class ClienteSaida(BaseModel):
     endereco_cliente: str
     tipo_imovel_cliente: str
     renda_mensal_cliente: Decimal
-    senha: Optional[str] = None # <-- ESSA LINHA RESOLVE O ERRO 500
+
 
 class ClienteLogin(BaseModel):
     email_cliente: str

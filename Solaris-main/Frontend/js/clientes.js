@@ -73,7 +73,8 @@ function dadosFormulario() {
     email_cliente: campoEmail.value.trim(),
     endereco_cliente: campoEndereco.value.trim(),
     tipo_imovel_cliente: campoImovel.value.trim(),
-    renda_mensal_cliente: renda.toFixed(2)
+    renda_mensal_cliente: renda.toFixed(2),
+    ...(document.querySelector("#senha-crud").value ? {senha:document.querySelector("#senha-crud").value} : {})
   };
 }
 
@@ -131,6 +132,7 @@ async function listarClientes() {
 
 function editarCliente(cliente) {
   campoId.value = cliente.id_cliente;
+  document.querySelector("#senha-crud").value = "";
   campoNome.value = cliente.nome_cliente ?? '';
   campoCpf.value = cliente.cpf_cliente ?? '';
   campoRg.value = cliente.rg_cliente ?? '';
@@ -171,6 +173,7 @@ formulario.addEventListener('submit', async evento => {
   let dados;
   try {
     dados = dadosFormulario();
+    if (!id && !dados.senha) throw new Error("Informe uma senha para o novo cliente.");
     if (Object.values(dados).some(valor => valor === '')) {
       throw new Error('Preencha todos os campos do cliente.');
     }
